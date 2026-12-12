@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "pq-theory",
+  "kind": "lemma",
+  "title": "T1: Stateless constant-weight forest signatures under XMSS^MT: adaptive multi-user strong unforgeability in the QROM",
+  "claim": "stateless_forest_hypertree_qrom proves correctness and adaptive MU-SUF-CMA for a typed stateless hash-based construction. Each user publishes one top root. On (user,message), an independent secret table supplies a deterministic salt. A public random-oracle digest of (user,message,salt) selects a hypertree address and one leaf in each of k trees at that address, with b possible digest values per selection. The response contains the salt, checked digest, k authenticated openings and the XMSS^MT signature certifying the vector of k roots. Each opening is a fixed-codeword WOTS+C disclosure and Merkle path. All hash domains share one additive quantum oracle. Users, messages, previously selected addresses and individual leaves may be revisited. Only identical requests are refused; their deterministic answers are already in the log. The adversary retains its quantum register, may stop early, and wins on any accepting request/response pair not returned, including a different signature on an answered request.\n\nFor U users, s positive global signing stages, q total quantum queries, Y the finite word group, a the forest tree height, d+1 hypertree layers of height h, n chains of length w and an antichain encoding of root vectors, write W(r)=nw+n+r and F(Q)=4(2Q+1)^2+8w^2 Q^2. Success is at most [2(F(q+W(a))+F(q+(d+1)W(h))+2 b s^k (2q+1)^2)+8s^2 q^2]/|Y|. There is no multiplicative user or address count. The statement also proves the numerator divided by 2^256 is strictly below 2^-128 at (d,h,a,k,b,n,w,s,q)=(3,7,10,16,2^68,2048,15,4,2^11), with a 256-bit word cardinality, parsing bijection existence and complementary-digit antichain witness. This is a widened profile with Ethereum's 16-by-10 forest and 28 address bits, not the upstream parameter set.",
+  "novelty": "A stateless request has no adversary-independent leaf number. Even the set of exposed trees depends on answers queried in superposition. Forest.defer proves an exact deferred-decisions identity after the salt hybrid: replace a digest table on requests by a tape indexed by elapsed stages. Resampling the current tape cell leaves the entire prefix, including the unnormalised quantum branch state, unchanged. The simulator reconstructs responses from a log of requests and refusal bits, preserving the original query bound. A patched-point forgery with the honest token is a replay. At an unpatched point, a covered digest must be assembled from one tape donor per tree; the first donor already fixes the address. A single relation search handles all such digests.\n\nFor the remaining event, give the static reduction all tape-selected openings at every user. If the recovered vector or its certificate differs, extract a strong hypertree forgery. Otherwise every recovered root is right, so choose a previously unexposed opening or one differing from its issued value, without guessing the tree. The two projections simulate the same coherent oracle with opposite components fixed. Unlike one-signature-per-leaf games, security here includes repeated forest use and mixtures of openings from different signatures. No independence of the final log and the oracle is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/lean-sphincs/blob/f074aa8c807d3bab6230e79014761469d35a54ca/formal/Scheme/Spec.lean",
+      "relationship": "Reference for the stateless structure, 16 trees of height 10, 28 address bits and radix 16. This model changes the leaf primitive, root encoding, word sizes and tree geometry. It does not establish the classical permutation-model claim or close ethereum/lean-sphincs#9."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FORS selection, many-time signing via address reuse and certification by a hypertree motivate the construction. The present typed tokens and ideal domains are not an implementation of SLH-DSA."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/36",
+      "relationship": "Closed proposal on covered digests after classical stopping-rule disclosures. Here quantum stages precede and follow signing, and the proof handles the openings, upper certificates and strong replay test. The donor count is a worst-case bound, not a refinement of its transcript-sensitive volume."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/37",
+      "relationship": "Supplies the relation search bound and static multi-user XMSS theorem. Neither alone addresses digest-dependent reuse of an authenticated forest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/72",
+      "relationship": "Certifies one fixed vector per upper address. The upper signed set is universal only in the reduction; the real adversary sees certificates through signing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/93",
+      "relationship": "The staged quantum semantics, adaptive salt hybrid and query-preserving simulation are reused. The new tape identity and static reductions allow many signatures hitting the same address, instead of refusing the second signature there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-theory/pull/359",
+      "relationship": "Related stateful public-canopy approach to splitting an oracle and encoding an inline tree specification. Here the address comes from the salted digest, there is no public directory, and a whole forest of possibly reused openings replaces the single-use lower signer. No proof dependency on this PR."
+    }
+  ],
+  "research_direction": "T1: adaptive QROM security of XMSS^MT as the authenticator in a stateless few-time forest signature scheme",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/lean-sphincs/blob/f074aa8c807d3bab6230e79014761469d35a54ca/formal/Scheme/Spec.lean",
+        "title": "leanSPHINCS scheme specification",
+        "authors": [
+          "ethereum/lean-sphincs contributors"
+        ],
+        "relationship": "Source for the addressed FORS and hypertree architecture, not a claim of specification equivalence.",
+        "priority_evidence": "Public Scheme/Spec.lean at f074aa8c807d3bab6230e79014761469d35a54ca."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/37",
+        "title": "Compressed-oracle recording and multi-user XMSS in the QROM",
+        "authors": [
+          "playfaculty (GitHub)"
+        ],
+        "relationship": "Static forest leaf challenger and relation recording theorem.",
+        "priority_evidence": "Credited pr-37-0196b7096ec5-f5f527b88285."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/72",
+        "title": "Non-adaptive multi-user XMSS^MT QROM strong unforgeability",
+        "authors": [
+          "playfaculty (GitHub)"
+        ],
+        "relationship": "Upper certification theorem, signature definitions and tree indexing used in the shared inline specification.",
+        "priority_evidence": "Credited pr-72-60fc3308aadd-12be48aa142d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-theory/pull/93",
+        "title": "Adaptive QROM SUF for multi-user XMSS with a randomized message hash",
+        "authors": [
+          "pyggie (GitHub)"
+        ],
+        "relationship": "Adaptive reprogramming, branch weights, oracle simulation and randomized leaf correctness.",
+        "priority_evidence": "Credited pr-93-e1bdd3bf5e1f-f18eaf4964c8."
+      }
+    ],
+    "discovery_basis": ""
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/t1-stateless-forest-hypertree-qrom.json",
+    "reproduce": "Run pnp check research/submissions/t1-stateless-forest-hypertree-qrom.json --lean under the pinned pq-theory Policy v7 environment with the three credited bundles."
+  },
+  "dependencies": [
+    {
+      "id": "pr-37-0196b7096ec5-f5f527b88285",
+      "use": "Forest.sparse specializes mu_xmss_qrom_strong_unforgeability to fixed-codeword leaves. Forest.lower removes the optional-answer and message fields. Forest.cover_qrom applies qrom_option_relation_preimage_bound_tight to the projected digest address.",
+      "importance": "Controls new and alternate leaf openings and the separate covered-digest event without guessing a target user, forest address or coordinate."
+    },
+    {
+      "id": "pr-72-60fc3308aadd-12be48aa142d",
+      "use": "Forest.full specializes mu_xmss_mt_qrom_strong_unforgeability to the universal signed set. Forest.upper and Forest.roof_bound use this for certification of all forest-root vectors. Forest.honest uses mt_xmss_honest_complete.",
+      "importance": "A valid output can diverge in the recovered vector or the upper certificate itself. Both cases require strong authentication under the single public top root."
+    },
+    {
+      "id": "pr-93-e1bdd3bf5e1f-f18eaf4964c8",
+      "use": "Forest.transfer uses XmssAdapt.hybrid_step at request keys. Forest.defer uses h_tbl and h_avg_update. The simulations use simStg and simG. Forest.opening specializes the selected theorem's correctness clause to a constant digest.",
+      "importance": "Provides adaptive salt reprogramming and coherent oracle simulation with query accounting. This is not a black-box application of its one-signature-per-leaf security clause."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the stateless game, adaptive digest tape, donor count, strong extraction, combined reductions and parameter check with AI assistance. Adapted shared tree, simulation and inline specification techniques from the identified prior work."
+  },
+  "limitations": "Idealized T1 variant, not the upstream leanSPHINCS scheme. Constant weight means one opening per tree, not a forced-zero grind. The forest leaf is a fixed WOTS+C codeword under a Merkle path, not a single secret word. XMSS^MT signs an injective antichain encoding of the entire root vector instead of a hash of the roots. The word encoding repeats one word across the vector. This is deliberately expensive. The signature carries the exact digest, checked for equality, and typed paths. The salt table is independent per user/message, and keys are independent arrays rather than seed expansions. No finite PRF, grinding, byte parsing, sponge, RPM, QRPM or Keccak claim.\n\nThe s cap is global across users, not s per user simultaneously. The guarantee has no explicit U loss at fixed total budgets. The signing channel is classical; the quantum query bound holds for all public inputs and answer schedules. The s^k worst-case volume need not give useful bounds for large signing workloads. The example uses four height-seven layers, 256-bit words and salts, and a redundant 2048-digit code. It does not certify the upstream 144-bit node size, 5+5+18 geometry, 36-chain encoding or advertised signing limits. No claim of a deployed security level."
+}
